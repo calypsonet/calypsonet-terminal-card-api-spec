@@ -103,7 +103,7 @@ package "spi" as spi {
     }
     class "<color:blue>CardRequest" as CardRequest <<data>> <<green>> {
         +val apduRequests: List<ApduRequest>
-        +val stopOnUnsuccessfulStatusWord: Boolean
+        +<color:blue>val shouldStopOnUnsuccessfulStatusWord: Boolean
     }
     class "<color:blue>ApduRequest" as ApduRequest <<data>> <<green>> {
         +val apdu: ByteArray

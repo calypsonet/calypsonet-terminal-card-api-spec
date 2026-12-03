@@ -237,6 +237,9 @@ Type names follow `UpperCamelCase`; operation, parameter and enumeration-member 
 except for enumeration values which use `UPPER_SNAKE_CASE`. Names defined by this specification are reproduced
 as-is in the UML class diagram (<<sec_class_diagram>>).
 
+A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
+`has...` for the presence of something, and `should...` for an instruction given to the implementation.
+
 ==== Data types
 
 The following type names, whose notation is inspired by the Kotlin language, are used in operation signatures
@@ -635,7 +638,7 @@ Instances are serialisable so that they can be transported across distributed bo
 | 1.0
 | Ordered list of the APDU requests to be executed. Non-empty.
 
-| `stopOnUnsuccessfulStatusWord`
+| `shouldStopOnUnsuccessfulStatusWord`
 | `Boolean`
 | --
 | 1.0
@@ -660,7 +663,7 @@ Instances are serialisable so that they can be transported across distributed bo
 
 A `CardResponse` MAY be carried by an APDU-level error; in that case some responses MAY be missing (e.g. the
 card was removed during processing, or processing stopped after an unsuccessful status word -- see
-<<type_CardRequest,`CardRequest.stopOnUnsuccessfulStatusWord`>>).
+<<type_CardRequest,`CardRequest.shouldStopOnUnsuccessfulStatusWord`>>).
 
 [cols="^.^1,^.^1,^.^1,^.^1,.^5", options="header"]
 |===
@@ -844,7 +847,7 @@ variant.
 APDU-level error is raised and the responses already collected from the
 previously transmitted APDUs are attached to it. This lets the application tolerate card tearing and retrieve the
 partial response, or keep strict control over the APDUs sent to the card (see
-<<type_CardRequest,`CardRequest.stopOnUnsuccessfulStatusWord`>>).
+<<type_CardRequest,`CardRequest.shouldStopOnUnsuccessfulStatusWord`>>).
 | Parameters
 | `cardRequest` (<<type_CardRequest,`CardRequest`>>) -- the request to transmit. +
   `smartCard` (<<type_SmartCardSpi,`SmartCardSpi`>>)   -- the smart card SPI identifying the target.
