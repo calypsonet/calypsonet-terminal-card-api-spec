@@ -753,8 +753,9 @@ table.tableblock th p {
 <li><a href="#_data_types">2.4.2. Data types</a></li>
 <li><a href="#_type_tables">2.4.3. Type tables</a></li>
 <li><a href="#_operation_tables">2.4.4. Operation tables</a></li>
-<li><a href="#_operation_contracts">2.4.5. Operation contracts</a></li>
-<li><a href="#_concurrency">2.4.6. Concurrency</a></li>
+<li><a href="#_presentation_order">2.4.5. Presentation order</a></li>
+<li><a href="#_operation_contracts">2.4.6. Operation contracts</a></li>
+<li><a href="#_concurrency">2.4.7. Concurrency</a></li>
 </ul>
 </li>
 <li><a href="#_references_and_resources">2.5. References and Resources</a>
@@ -1186,6 +1187,21 @@ as-is in the UML class diagram (<a href="#sec_class_diagram">Section 4.7</a>).</
 <p>A name denoting a Boolean states a predicate, never a noun: <code>is&#8230;&#8203;</code> for a state or a quality of the subject,
 <code>has&#8230;&#8203;</code> for the presence of something, and <code>should&#8230;&#8203;</code> for an instruction given to the implementation.</p>
 </div>
+<div class="paragraph">
+<p>A predicate that answers for a capability distinguishes two questions: <code>&#8230;&#8203;Supported</code> states a capability
+that the product or the application declares, while <code>&#8230;&#8203;Available</code> states that the capability can be used in
+the present context.</p>
+</div>
+<div class="paragraph">
+<p>An accessor names what it gives, and never carries a <code>get</code> prefix: a parameterless one is a property, and a
+parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+names its act.</p>
+</div>
+<div class="paragraph">
+<p>An SPI type of a public API carries no <code>Spi</code> suffix: its namespace and its name already state the role. The
+suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
+the side one calls.</p>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_data_types"><a class="anchor" href="#_data_types"></a><a class="link" href="#_data_types">2.4.2. Data types</a></h4>
@@ -1364,7 +1380,29 @@ notes, value tables or examples&#8201;&#8212;&#8201;is placed as prose below the
 </table>
 </div>
 <div class="sect3">
-<h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.5. Operation contracts</a></h4>
+<h4 id="_presentation_order"><a class="anchor" href="#_presentation_order"></a><a class="link" href="#_presentation_order">2.4.5. Presentation order</a></h4>
+<div class="paragraph">
+<p>Within a <code>===</code> section, types are presented in the alphabetical order of their names.</p>
+</div>
+<div class="paragraph">
+<p>Within a type, the order follows the form of the presentation:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>properties</strong> are presented in a single table, in the order of the UML class diagram
+(<a href="#sec_class_diagram">Section 4.7</a>), grouped by subject. A table is read as a whole, so the grouping is what informs the
+reader, and the diagram and this document therefore present the same members in the same order;</p>
+</li>
+<li>
+<p><strong>operations</strong> are presented each in its own section, in the alphabetical order of their names, a run of
+sections being navigated by scrolling rather than taken in at a glance.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.6. Operation contracts</a></h4>
 <div class="paragraph">
 <p>To avoid repetition, the following rules apply to every operation table in <a href="#sec_specification">Chapter 5</a> and are therefore
 not restated for each operation:</p>
@@ -1405,7 +1443,7 @@ operation returns a non-<code>null</code> value.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_concurrency"><a class="anchor" href="#_concurrency"></a><a class="link" href="#_concurrency">2.4.6. Concurrency</a></h4>
+<h4 id="_concurrency"><a class="anchor" href="#_concurrency"></a><a class="link" href="#_concurrency">2.4.7. Concurrency</a></h4>
 <div class="paragraph">
 <p>Unless explicitly stated otherwise, the stateful types defined by this specification are <strong>not</strong> thread-safe. A given
 instance MUST be accessed from a single thread at a time; concurrent use of the same instance without external
