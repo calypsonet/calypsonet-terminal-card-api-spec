@@ -240,6 +240,18 @@ as-is in the UML class diagram (<<sec_class_diagram>>).
 A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
 `has...` for the presence of something, and `should...` for an instruction given to the implementation.
 
+A predicate that answers for a capability distinguishes two questions: `...Supported` states a capability
+that the product or the application declares, while `...Available` states that the capability can be used in
+the present context.
+
+An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
+parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+names its act.
+
+An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
+suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
+the side one calls.
+
 ==== Data types
 
 The following type names, whose notation is inspired by the Kotlin language, are used in operation signatures
@@ -297,6 +309,18 @@ Each operation defined in this document is described by a table of the form:
 | Errors         | A list of error conditions a correct caller must handle, each mapped to a specific error type.
 | See also       | Cross-references to related operations or types, each a hyperlink to the corresponding table. Present only when applicable.
 |===
+
+==== Presentation order
+
+Within a `===` section, types are presented in the alphabetical order of their names.
+
+Within a type, the order follows the form of the presentation:
+
+* *properties* are presented in a single table, in the order of the UML class diagram
+  (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
+  reader, and the diagram and this document therefore present the same members in the same order;
+* *operations* are presented each in its own section, in the alphabetical order of their names, a run of
+  sections being navigated by scrolling rather than taken in at a glance.
 
 ==== Operation contracts
 
