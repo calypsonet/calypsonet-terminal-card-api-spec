@@ -294,6 +294,24 @@ The *Purpose* row states, in one or two sentences, the responsibility of the typ
 obtained. It is meant to be scanned, not read: any content that requires structure or depth -- rules, lists,
 notes, value tables or examples -- is placed as prose below the table.
 
+==== Property tables
+
+The properties of a type -- its members read without an argument -- are gathered in a single table, whose
+columns are:
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Name        | The property's normalized name.
+| Type        | The property's data type.
+| Default     | The value the property takes when the application leaves it unset. Present only for a *Data* type, whose properties are set by the application when it builds the instance.
+| Since       | The version of the API in which the property was introduced.
+| Description | A normative description of the value the property reads.
+|===
+
+A property has neither parameter nor pre-condition, and raises no error: reading it is always legitimate, and
+the absence of a value is carried by the type, a nullable property reading `null`. An accessor that cannot
+answer under those terms is an operation, and is described by an operation table.
+
 ==== Operation tables
 
 Each operation defined in this document is described by a table of the form:
@@ -314,7 +332,11 @@ Each operation defined in this document is described by a table of the form:
 
 Within a `===` section, types are presented in the alphabetical order of their names.
 
-Within a type, the order follows the form of the presentation:
+Within a type, the blocks follow one another in this order: the identity table, the prose that extends it, the
+properties, then the operations. The prose states what the type is and how an instance is obtained, which the
+reader needs before the list of members.
+
+The order within each block follows the form of the presentation:
 
 * *properties* are presented in a single table, in the order of the UML class diagram
   (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
@@ -821,15 +843,16 @@ The three operations of `ProxyReaderApi` receive a smart-card SPI parameter. Thi
 vehicle for the channel number. It plays up to three roles:
 
 . **Channel routing** (only when the dynamic type is <<type_MultichannelSmartCardSpi,
-  `MultichannelSmartCardSpi`>>): the logical channel number is read via `getChannel()` and used to route the
+  `MultichannelSmartCardSpi`>>): the logical channel number is read from
+  <<prop_MultichannelSmartCardSpi_channel,`channel`>> and used to route the
   APDU exchange or the closure on the correct logical channel. When the parameter is a base `SmartCardSpi` (not a
   `MultichannelSmartCardSpi`), the exchange is addressed to the basic channel (channel `0`).
 . **Active-state check**: the active state of the smart card is verified before any exchange
-  (`SmartCard.isActive()` is `true` per <<ref_cna_tr,CNA-TR-API>>). If it is not active, a
+  (`SmartCard.isActive` is `true` per <<ref_cna_tr,CNA-TR-API>>). If it is not active, a
   `CardBrokenCommunication` is raised without contacting the card.
 . **Deactivation**: when the situation requires it (typically after a communication failure or after an explicit
   channel closure), <<op_SmartCardSpi_deactivate,`SmartCardSpi.deactivate`>> is called so that the deactivation is immediately
-  visible to the application via `SmartCard.isActive() == false`.
+  visible to the application via `SmartCard.isActive == false`.
 
 Roles 2 and 3 are common to `SmartCardSpi` and `MultichannelSmartCardSpi`; role 1 is specific to the multi-channel
 variant.
@@ -957,17 +980,14 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Purpose    | Drives a selection case from the card-extension side: builds the selection request. The parsing of the response is defined by the two family SPIs that extend it, <<type_BasicCardSelectionExtensionSpi,`BasicCardSelectionExtensionSpi`>> and <<type_IsoCardSelectionExtensionSpi,`IsoCardSelectionExtensionSpi`>>, each producing the smart-card SPI of its family.
 |===
 
-[[op_CardSelectionExtensionSpi_getCardSelectionRequest]]
-===== Get Card Selection Request
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
-| Signature      | `getCardSelectionRequest() -> CardSelectionRequest`
-| Since          | 1.0
-| Description    | Returns the request to use when executing this selection case.
-| Returns        | A <<type_CardSelectionRequest,`CardSelectionRequest`>>.
-| Pre-conditions | None.
-| Errors         | None.
+| Name | Type | Since | Description
+
+| [[prop_CardSelectionExtensionSpi_cardSelectionRequest]] `cardSelectionRequest`
+| `CardSelectionRequest`
+| 3.0
+| The <<type_CardSelectionRequest,`CardSelectionRequest`>> to use when executing this selection case.
 |===
 
 [[type_IsoCardSelectionExtensionSpi]]
@@ -1027,17 +1047,15 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Purpose    | Multi-channel variant of the smart-card SPI, used by card extensions whose underlying card supports several active logical channels. Deriving from the ISO facet, it can only be produced by an <<type_IsoCardSelectionExtensionSpi,`IsoCardSelectionExtensionSpi`>>.
 |===
 
-[[op_MultichannelSmartCardSpi_getChannel]]
-===== Get Channel
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
-| Signature      | `getChannel() -> Int`
-| Since          | 3.0
-| Description    | Returns the logical channel number on which this smart card has been placed.
-| Returns        | A non-negative `Int`.
-| Pre-conditions | None.
-| Errors         | None.
+| Name | Type | Since | Description
+
+| [[prop_MultichannelSmartCardSpi_channel]] `channel`
+| `Int`
+| 3.0
+| Number of the logical channel on which this smart card has been placed: a non-negative `Int`. The reader
+  reads it to route an exchange on the right channel, as described in <<sec_smartcard_role>>.
 |===
 
 [[type_SmartCardSpi]]
@@ -1061,7 +1079,7 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Since          | 3.0
 | Description
 | Marks this smart card as no longer active. After this operation has returned, the corresponding `SmartCard`
-  exposed to the application via <<ref_cna_tr,CNA-TR-API>> MUST report `isActive() == false`.
+  exposed to the application via <<ref_cna_tr,CNA-TR-API>> MUST report `isActive == false`.
 
   MUST be idempotent: calling it twice MUST have the same observable effect as calling it once.
 | Pre-conditions | None.

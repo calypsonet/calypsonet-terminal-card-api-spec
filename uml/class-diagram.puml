@@ -78,7 +78,7 @@ package "card" as card {
 ' SPI
 package "spi" as spi {
     interface "CardSelectionExtensionSpi" as CardSelectionExtensionSpi <<red>> {
-        +getCardSelectionRequest() → <color:blue>CardSelectionRequest
+        +<color:blue>val cardSelectionRequest: CardSelectionRequest
     }
     interface "<color:blue>BasicCardSelectionExtensionSpi" as BasicCardSelectionExtensionSpi <<red>> <<blue>> extends CardSelectionExtensionSpi {
         +<color:blue>parse(cardSelectionResponse: CardSelectionResponse) → SmartCardSpi
@@ -94,7 +94,7 @@ package "spi" as spi {
     interface "<color:blue>IsoSmartCardSpi" as IsoSmartCardSpi <<red>> <<blue>> extends SmartCardSpi {
     }
     interface "<color:blue>MultichannelSmartCardSpi" as MultichannelSmartCardSpi <<red>> extends IsoSmartCardSpi {
-        +<color:blue>getChannel() → Int
+        +<color:blue>val channel: Int
     }
     ' REQUEST
     class "<color:blue>CardSelectionRequest" as CardSelectionRequest <<data>> <<green>> {
@@ -120,7 +120,7 @@ exception "Parse" as Parse <<error>> <<green>> {
     +val cause: Any?
 }
 interface ProxyReaderApi {
-    --
+    __
     +<color:blue>transmitCardRequest(
         \t<color:blue>cardRequest: CardRequest,
         \t<color:blue>smartCard: SmartCardSpi) → CardResponse
