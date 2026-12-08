@@ -274,6 +274,35 @@ semantic intent rather than the syntactic form.
 | `Unit`      | Indicates that an operation returns no value.              | `void`, `Unit`, `()`.
 |===
 
+==== Value ownership
+
+The rules below govern the data values the API exchanges; they do not apply to an interface instance, to the
+receiver that a fluent operation returns, or to an error carried as `Any`, none of which is a value, and each
+of which the sections defining it govern.
+
+* *Values received.* A value that an operation receives is copied by the implementation before the operation
+  returns; the caller MAY reuse or modify it as soon as the call returns.
+* *Values returned.* A value that an interface property or an operation returns belongs to the caller: it is
+  independent of the API's state, and modifying it affects nothing.
+* *Ownership transfer.* A *Data* type transfers ownership instead: the value it is constructed with belongs to
+  the instance, and no party modifies it afterwards -- which is what makes two instances carrying the same
+  bytes equal. Passing a *Data* instance to an operation changes nothing for its content: the transfer took
+  place at construction, and the permission above does not give the content back.
+* *Shared values.* A parameter whose type name carries the `Mutable` prefix is the stated exception: the
+  implementation retains it and writes into it. That exception is also the only place where the API keeps the
+  caller's own value beyond the call that passed it: it is written into for as long as the object that holds
+  it operates, which a binding in a language without a garbage collector has to carry explicitly -- by a
+  shared owner, or by a lifetime borne by that object's type. It is then the only data value two instances
+  share through which a write is observable.
+
+Modifying a value in breach of these rules is a contract error: no error reports it, and the outcome is
+undefined.
+
+Copying is the means, not the rule: a binding whose language guarantees that a party cannot modify a value it
+has handed over, nor modify one it has handed out while the other party holds it, MAY exchange that value
+without copying it. An ownership transfer the compiler enforces and a borrow it checks both satisfy the rules
+above.
+
 ==== Type tables
 
 Each interface, class, enumeration and error defined in this document is described by a table of the form:
@@ -344,6 +373,11 @@ The order within each block follows the form of the presentation:
 * *operations* are presented each in its own section, in the alphabetical order of their names, a run of
   sections being navigated by scrolling rather than taken in at a glance.
 
+In a *Data* type, that order is also the order in which a binding exposes the parameters of the constructor,
+and a language without named arguments can only leave out a trailing run of them. The properties carrying a
+default are therefore ordered from the one most often set to the one least often set, so that the ordinary
+case is built with the fewest arguments.
+
 ==== Operation contracts
 
 To avoid repetition, the following rules apply to every operation table in <<sec_specification>> and are therefore
@@ -364,9 +398,24 @@ not restated for each operation:
 
 ==== Concurrency
 
-Unless explicitly stated otherwise, the stateful types defined by this specification are *not* thread-safe. A given
-instance MUST be accessed from a single thread at a time; concurrent use of the same instance without external
-synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.
+Unless explicitly stated otherwise, the stateful types defined by this specification are *not* thread-safe. A
+given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
+external synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.
+
+Handing an instance or a value to another thread MUST be synchronised in its own right, whether or not what is
+handed over is stateful: without that synchronisation, the second thread may observe only part of what the
+first wrote. A value a *Data* type owns is no exception: that no party modifies it does not make its bytes
+visible to a thread that did not write them.
+
+Two instances count as one for the rules above whenever a write through one is observable through the other:
+an instance and the one that updates it, two that feed a common queue, or two that hold the same value passed
+under the `Mutable` exception of *Value ownership*. They MUST then be used from a single thread at a time.
+
+These rules bind the caller's threads. Where this specification states that an activity of the implementation
+runs on a thread of its own -- the monitoring job of an observable reader, which the *Terminal Reader API*
+defines and which may detect a card removal while card processing runs on another thread -- the implementation
+MUST synchronise what that activity touches. It MUST likewise synchronise any link it creates between two
+instances where this specification states none.
 
 === References and Resources
 
