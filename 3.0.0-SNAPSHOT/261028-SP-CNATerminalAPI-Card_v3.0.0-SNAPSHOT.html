@@ -751,12 +751,13 @@ table.tableblock th p {
 <ul class="sectlevel3">
 <li><a href="#_naming">2.4.1. Naming</a></li>
 <li><a href="#_data_types">2.4.2. Data types</a></li>
-<li><a href="#_type_tables">2.4.3. Type tables</a></li>
-<li><a href="#_property_tables">2.4.4. Property tables</a></li>
-<li><a href="#_operation_tables">2.4.5. Operation tables</a></li>
-<li><a href="#_presentation_order">2.4.6. Presentation order</a></li>
-<li><a href="#_operation_contracts">2.4.7. Operation contracts</a></li>
-<li><a href="#_concurrency">2.4.8. Concurrency</a></li>
+<li><a href="#_value_ownership">2.4.3. Value ownership</a></li>
+<li><a href="#_type_tables">2.4.4. Type tables</a></li>
+<li><a href="#_property_tables">2.4.5. Property tables</a></li>
+<li><a href="#_operation_tables">2.4.6. Operation tables</a></li>
+<li><a href="#_presentation_order">2.4.7. Presentation order</a></li>
+<li><a href="#_operation_contracts">2.4.8. Operation contracts</a></li>
+<li><a href="#_concurrency">2.4.9. Concurrency</a></li>
 </ul>
 </li>
 <li><a href="#_references_and_resources">2.5. References and Resources</a>
@@ -917,7 +918,7 @@ programming language, under the license of their choice.</p>
 <h2 id="_abstract"><a class="anchor" href="#_abstract"></a><a class="link" href="#_abstract">1. Abstract</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This document is the official technical specification of the <strong>Terminal Card API</strong> standardised
+<p>This document is the official technical specification of the <strong>Terminal Card API</strong> standardized
 by the <strong>Calypso Networks Association</strong> (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
 classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
@@ -1187,7 +1188,7 @@ the present context.</p>
 </div>
 <div class="paragraph">
 <p>An accessor names what it gives, and never carries a <code>get</code> prefix: a parameterless one is a property, and a
-parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.</p>
 </div>
 <div class="paragraph">
@@ -1276,7 +1277,51 @@ semantic intent rather than the syntactic form.</p>
 </table>
 </div>
 <div class="sect3">
-<h4 id="_type_tables"><a class="anchor" href="#_type_tables"></a><a class="link" href="#_type_tables">2.4.3. Type tables</a></h4>
+<h4 id="_value_ownership"><a class="anchor" href="#_value_ownership"></a><a class="link" href="#_value_ownership">2.4.3. Value ownership</a></h4>
+<div class="paragraph">
+<p>The rules below govern the data values the API exchanges; they do not apply to an interface instance, to the
+receiver that a fluent operation returns, or to an error carried as <code>Any</code>, none of which is a value, and each
+of which the sections defining it govern.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Values received.</strong> A value that an operation receives is copied by the implementation before the operation
+returns; the caller MAY reuse or modify it as soon as the call returns.</p>
+</li>
+<li>
+<p><strong>Values returned.</strong> A value that an interface property or an operation returns belongs to the caller: it is
+independent of the API&#8217;s state, and modifying it affects nothing.</p>
+</li>
+<li>
+<p><strong>Ownership transfer.</strong> A <strong>Data</strong> type transfers ownership instead: the value it is constructed with belongs to
+the instance, and no party modifies it afterwards&#8201;&#8212;&#8201;which is what makes two instances carrying the same
+bytes equal. Passing a <strong>Data</strong> instance to an operation changes nothing for its content: the transfer took
+place at construction, and the permission above does not give the content back.</p>
+</li>
+<li>
+<p><strong>Shared values.</strong> A parameter whose type name carries the <code>Mutable</code> prefix is the stated exception: the
+implementation retains it and writes into it. That exception is also the only place where the API keeps the
+caller&#8217;s own value beyond the call that passed it: it is written into for as long as the object that holds
+it operates, which a binding in a language without a garbage collector has to carry explicitly&#8201;&#8212;&#8201;by a
+shared owner, or by a lifetime borne by that object&#8217;s type. It is then the only data value two instances
+share through which a write is observable.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Modifying a value in breach of these rules is a contract error: no error reports it, and the outcome is
+undefined.</p>
+</div>
+<div class="paragraph">
+<p>Copying is the means, not the rule: a binding whose language guarantees that a party cannot modify a value it
+has handed over, nor modify one it has handed out while the other party holds it, MAY exchange that value
+without copying it. An ownership transfer the compiler enforces and a borrow it checks both satisfy the rules
+above.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_type_tables"><a class="anchor" href="#_type_tables"></a><a class="link" href="#_type_tables">2.4.4. Type tables</a></h4>
 <div class="paragraph">
 <p>Each interface, class, enumeration and error defined in this document is described by a table of the form:</p>
 </div>
@@ -1327,7 +1372,7 @@ notes, value tables or examples&#8201;&#8212;&#8201;is placed as prose below the
 </div>
 </div>
 <div class="sect3">
-<h4 id="_property_tables"><a class="anchor" href="#_property_tables"></a><a class="link" href="#_property_tables">2.4.4. Property tables</a></h4>
+<h4 id="_property_tables"><a class="anchor" href="#_property_tables"></a><a class="link" href="#_property_tables">2.4.5. Property tables</a></h4>
 <div class="paragraph">
 <p>The properties of a type&#8201;&#8212;&#8201;its members read without an argument&#8201;&#8212;&#8201;are gathered in a single table, whose
 columns are:</p>
@@ -1367,7 +1412,7 @@ answer under those terms is an operation, and is described by an operation table
 </div>
 </div>
 <div class="sect3">
-<h4 id="_operation_tables"><a class="anchor" href="#_operation_tables"></a><a class="link" href="#_operation_tables">2.4.5. Operation tables</a></h4>
+<h4 id="_operation_tables"><a class="anchor" href="#_operation_tables"></a><a class="link" href="#_operation_tables">2.4.6. Operation tables</a></h4>
 <div class="paragraph">
 <p>Each operation defined in this document is described by a table of the form:</p>
 </div>
@@ -1387,7 +1432,7 @@ answer under those terms is an operation, and is described by an operation table
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">A normative description of the operation&#8217;s behaviour.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">A normative description of the operation&#8217;s behavior.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Parameters</p></th>
@@ -1413,7 +1458,7 @@ answer under those terms is an operation, and is described by an operation table
 </table>
 </div>
 <div class="sect3">
-<h4 id="_presentation_order"><a class="anchor" href="#_presentation_order"></a><a class="link" href="#_presentation_order">2.4.6. Presentation order</a></h4>
+<h4 id="_presentation_order"><a class="anchor" href="#_presentation_order"></a><a class="link" href="#_presentation_order">2.4.7. Presentation order</a></h4>
 <div class="paragraph">
 <p>Within a <code>===</code> section, types are presented in the alphabetical order of their names.</p>
 </div>
@@ -1438,9 +1483,15 @@ sections being navigated by scrolling rather than taken in at a glance.</p>
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>In a <strong>Data</strong> type, that order is also the order in which a binding exposes the parameters of the constructor,
+and a language without named arguments can only leave out a trailing run of them. The properties carrying a
+default are therefore ordered from the one most often set to the one least often set, so that the ordinary
+case is built with the fewest arguments.</p>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.7. Operation contracts</a></h4>
+<h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.8. Operation contracts</a></h4>
 <div class="paragraph">
 <p>To avoid repetition, the following rules apply to every operation table in <a href="#sec_specification">Chapter 5</a> and are therefore
 not restated for each operation:</p>
@@ -1481,11 +1532,29 @@ operation returns a non-<code>null</code> value.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_concurrency"><a class="anchor" href="#_concurrency"></a><a class="link" href="#_concurrency">2.4.8. Concurrency</a></h4>
+<h4 id="_concurrency"><a class="anchor" href="#_concurrency"></a><a class="link" href="#_concurrency">2.4.9. Concurrency</a></h4>
 <div class="paragraph">
-<p>Unless explicitly stated otherwise, the stateful types defined by this specification are <strong>not</strong> thread-safe. A given
-instance MUST be accessed from a single thread at a time; concurrent use of the same instance without external
-synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.</p>
+<p>Unless explicitly stated otherwise, the stateful types defined by this specification are <strong>not</strong> thread-safe. A
+given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
+external synchronization results in undefined behavior. Distinct instances MAY be used concurrently.</p>
+</div>
+<div class="paragraph">
+<p>Handing an instance or a value to another thread MUST be synchronized in its own right, whether or not what is
+handed over is stateful: without that synchronization, the second thread may observe only part of what the
+first wrote. A value a <strong>Data</strong> type owns is no exception: that no party modifies it does not make its bytes
+visible to a thread that did not write them.</p>
+</div>
+<div class="paragraph">
+<p>Two instances count as one for the rules above whenever a write through one is observable through the other:
+an instance and the one that updates it, two that feed a common queue, or two that hold the same value passed
+under the <code>Mutable</code> exception of <strong>Value ownership</strong>. They MUST then be used from a single thread at a time.</p>
+</div>
+<div class="paragraph">
+<p>These rules bind the caller&#8217;s threads. Where this specification states that an activity of the implementation
+runs on a thread of its own&#8201;&#8212;&#8201;the monitoring job of an observable reader, which the <strong>Terminal Reader API</strong>
+defines and which may detect a card removal while card processing runs on another thread&#8201;&#8212;&#8201;the implementation
+MUST synchronize what that activity touches. It MUST likewise synchronize any link it creates between two
+instances where this specification states none.</p>
 </div>
 </div>
 </div>
@@ -1685,7 +1754,7 @@ is backward-compatible per that API&#8217;s evolution policy.</p>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">UML</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Unified Modelling Language</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Unified Modeling Language</p></td>
 </tr>
 </tbody>
 </table>
@@ -2030,7 +2099,7 @@ issues a <strong>Get Response</strong> command or re-issues the previous command
 </tbody>
 </table>
 <div class="paragraph">
-<p>Instances are serialisable so that they can be transported across distributed boundaries.</p>
+<p>Instances are serializable so that they can be transported across distributed boundaries.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -2175,7 +2244,7 @@ issues a <strong>Get Response</strong> command or re-issues the previous command
 </tbody>
 </table>
 <div class="paragraph">
-<p>Instances are serialisable so that they can be transported across distributed boundaries.</p>
+<p>Instances are serializable so that they can be transported across distributed boundaries.</p>
 </div>
 <div class="paragraph">
 <p>A <code>CardResponse</code> MAY be carried by an APDU-level error; in that case some responses MAY be missing (e.g. the
@@ -2349,7 +2418,7 @@ card was removed during processing, or processing stopped after an unsuccessful 
 <td class="tableblock halign-center valign-middle"><p class="tableblock">1.0</p></td>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Card&#8217;s power-on data, that is, the data retrieved by the reader when the card is inserted. For a contact
   reader, this is the Answer To Reset (ATR) defined by <a href="#ref_iso7816">ISO/IEC 7816</a>. For a contactless reader,
-  the reader decides what this data is. Some contactless readers provide a virtual ATR (partially standardised
+  the reader decides what this data is. Some contactless readers provide a virtual ATR (partially standardized
   by the <a href="#ref_pcsc">PC/SC</a> standard), but other devices MAY have their own definition, including for example
   elements from the anti-collision stage of the <a href="#ref_iso14443">ISO/IEC 14443</a> protocol (ATQA, ATQB, ATS, SAK,
   etc.) or any proprietary definition. As this data varies from one reader to another, it is exposed as a
@@ -2783,7 +2852,7 @@ partial response, or keep strict control over the APDUs sent to the card (see
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Parses the response of an executed selection case to produce the corresponding smart-card SPI. The result is an
-  <a href="#type_IsoSmartCardSpi"><code>IsoSmartCardSpi</code></a>, which the extension MAY specialise further as a
+  <a href="#type_IsoSmartCardSpi"><code>IsoSmartCardSpi</code></a>, which the extension MAY specialize further as a
   <a href="#type_MultichannelSmartCardSpi"><code>MultichannelSmartCardSpi</code></a> when the card supports several active logical
   channels.</p></td>
 </tr>
