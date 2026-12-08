@@ -98,7 +98,7 @@ include::assets/layout/_colophon.adoc[]
 [abstract]
 == Abstract
 
-This document is the official technical specification of the **{doc-name}** standardised
+This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
 classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
@@ -245,7 +245,7 @@ that the product or the application declares, while `...Available` states that t
 the present context.
 
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
-parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
@@ -349,7 +349,7 @@ Each operation defined in this document is described by a table of the form:
 |===
 | Signature      | The operation's signature.
 | Since          | The version of the API in which the operation was introduced.
-| Description    | A normative description of the operation's behaviour.
+| Description    | A normative description of the operation's behavior.
 | Parameters     | A description of each input parameter.
 | Returns        | A description of the returned value, if any.
 | Pre-conditions | The conditions the caller MUST satisfy before invoking the operation, each prefixed by its nature.
@@ -400,10 +400,10 @@ not restated for each operation:
 
 Unless explicitly stated otherwise, the stateful types defined by this specification are *not* thread-safe. A
 given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
-external synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.
+external synchronization results in undefined behavior. Distinct instances MAY be used concurrently.
 
-Handing an instance or a value to another thread MUST be synchronised in its own right, whether or not what is
-handed over is stateful: without that synchronisation, the second thread may observe only part of what the
+Handing an instance or a value to another thread MUST be synchronized in its own right, whether or not what is
+handed over is stateful: without that synchronization, the second thread may observe only part of what the
 first wrote. A value a *Data* type owns is no exception: that no party modifies it does not make its bytes
 visible to a thread that did not write them.
 
@@ -414,7 +414,7 @@ under the `Mutable` exception of *Value ownership*. They MUST then be used from 
 These rules bind the caller's threads. Where this specification states that an activity of the implementation
 runs on a thread of its own -- the monitoring job of an observable reader, which the *Terminal Reader API*
 defines and which may detect a card removal while card processing runs on another thread -- the implementation
-MUST synchronise what that activity touches. It MUST likewise synchronise any link it creates between two
+MUST synchronize what that activity touches. It MUST likewise synchronize any link it creates between two
 instances where this specification states none.
 
 === References and Resources
@@ -498,7 +498,7 @@ is backward-compatible per that API's evolution policy.
 | ISO  | International Organization for Standardization
 | SPI  | Service Provider Interface
 | SW   | Status Word
-| UML  | Unified Modelling Language
+| UML  | Unified Modeling Language
 |===
 
 // =============================================================================
@@ -688,7 +688,7 @@ include::uml/class-diagram.puml[Terminal Card API class diagram]
 | See also   | <<type_ApduRequest,`ApduRequest`>>
 |===
 
-Instances are serialisable so that they can be transported across distributed boundaries.
+Instances are serializable so that they can be transported across distributed boundaries.
 
 [cols="^.^1,^.^1,^.^1,^.^1,.^5", options="header"]
 |===
@@ -754,7 +754,7 @@ Instances are serialisable so that they can be transported across distributed bo
 | See also   | <<type_CardRequest,`CardRequest`>>
 |===
 
-Instances are serialisable so that they can be transported across distributed boundaries.
+Instances are serializable so that they can be transported across distributed boundaries.
 
 A `CardResponse` MAY be carried by an APDU-level error; in that case some responses MAY be missing (e.g. the
 card was removed during processing, or processing stopped after an unsuccessful status word -- see
@@ -834,7 +834,7 @@ card was removed during processing, or processing stopped after an unsuccessful 
 | 1.0
 | Card's power-on data, that is, the data retrieved by the reader when the card is inserted. For a contact
   reader, this is the Answer To Reset (ATR) defined by <<ref_iso7816,ISO/IEC 7816>>. For a contactless reader,
-  the reader decides what this data is. Some contactless readers provide a virtual ATR (partially standardised
+  the reader decides what this data is. Some contactless readers provide a virtual ATR (partially standardized
   by the <<ref_pcsc,PC/SC>> standard), but other devices MAY have their own definition, including for example
   elements from the anti-collision stage of the <<ref_iso14443,ISO/IEC 14443>> protocol (ATQA, ATQB, ATS, SAK,
   etc.) or any proprietary definition. As this data varies from one reader to another, it is exposed as a
@@ -1061,7 +1061,7 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Since          | 3.0
 | Description
 | Parses the response of an executed selection case to produce the corresponding smart-card SPI. The result is an
-  <<type_IsoSmartCardSpi,`IsoSmartCardSpi`>>, which the extension MAY specialise further as a
+  <<type_IsoSmartCardSpi,`IsoSmartCardSpi`>>, which the extension MAY specialize further as a
   <<type_MultichannelSmartCardSpi,`MultichannelSmartCardSpi`>> when the card supports several active logical
   channels.
 | Parameters     | `cardSelectionResponse` (<<type_CardSelectionResponse,`CardSelectionResponse`>>) -- the card selection response.
