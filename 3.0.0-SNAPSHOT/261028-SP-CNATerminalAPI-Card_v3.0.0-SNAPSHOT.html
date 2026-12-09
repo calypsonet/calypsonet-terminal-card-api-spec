@@ -1196,6 +1196,9 @@ names its act.</p>
 suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
 the side one calls.</p>
 </div>
+<div class="paragraph">
+<p>A name that carries a time quantity states its encoding: a <strong>duration</strong> ends with the suffix of its unit.</p>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_data_types"><a class="anchor" href="#_data_types"></a><a class="link" href="#_data_types">2.4.2. Data types</a></h4>
@@ -1493,8 +1496,8 @@ case is built with the fewest arguments.</p>
 <div class="sect3">
 <h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.8. Operation contracts</a></h4>
 <div class="paragraph">
-<p>To avoid repetition, the following rules apply to every operation table in <a href="#sec_specification">Chapter 5</a> and are therefore
-not restated for each operation:</p>
+<p>To avoid repetition, the following rules apply to every operation table in <a href="#sec_specification">Chapter 5</a> and are
+therefore not restated for each operation:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1506,10 +1509,12 @@ raised when the condition is not met:</p>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Argument</strong>&#8201;&#8212;&#8201;an illegal argument error. Applies to any invalid argument, including values bounded by a card or SAM protocol.</p>
+<p><strong>Argument</strong>&#8201;&#8212;&#8201;an illegal argument error. Applies to any invalid argument, including values bounded by a
+card or SAM protocol.</p>
 </li>
 <li>
-<p><strong>Range</strong>&#8201;&#8212;&#8201;an index out of bounds error. Applies when the argument designates a position within a collection or memory image exposed by the API.</p>
+<p><strong>Range</strong>&#8201;&#8212;&#8201;an index out of bounds error. Applies when the argument designates a position within a
+collection or memory image exposed by the API.</p>
 </li>
 <li>
 <p><strong>State</strong>&#8201;&#8212;&#8201;an illegal state error.</p>
@@ -1521,12 +1526,15 @@ raised when the condition is not met:</p>
 </div>
 </li>
 <li>
-<p><strong>Non-<code>null</code> results.</strong> Unless the return type is marked nullable (<code>T?</code>) or the <strong>Returns</strong> row states otherwise, an
-operation returns a non-<code>null</code> value.</p>
+<p><strong>Non-<code>null</code> results.</strong> Unless the return type is marked nullable (<code>T?</code>) or the <strong>Returns</strong> row states
+otherwise, an operation returns a non-<code>null</code> value.</p>
 </li>
 <li>
-<p><strong>Collections.</strong> Unless the return type is marked nullable (<code>T?</code>), an operation whose return type is a collection
-(e.g. <code>List</code>, <code>Set</code>, <code>Map</code>) returns an empty collection rather than <code>null</code>.</p>
+<p><strong>Collections.</strong> Unless the return type is marked nullable (<code>T?</code>), an operation whose return type is a
+collection (e.g. <code>List</code>, <code>Set</code>, <code>Map</code>) returns an empty collection rather than <code>null</code>.</p>
+</li>
+<li>
+<p><strong>Fluent composition.</strong> Builder-style operations return the current instance so that calls can be chained.</p>
 </li>
 </ul>
 </div>
@@ -1563,8 +1571,8 @@ instances where this specification states none.</p>
 <div class="sect3">
 <h4 id="_calypso_references"><a class="anchor" href="#_calypso_references"></a><a class="link" href="#_calypso_references">2.5.1. Calypso References</a></h4>
 <div class="paragraph">
-<p>References to CNA Terminal APIs designate the indicated <strong>major</strong> version; any later release within the same major
-is backward-compatible per that API&#8217;s evolution policy.</p>
+<p>References to CNA Terminal APIs designate the indicated <strong>major</strong> version; any later release within the same
+major is backward-compatible per that API&#8217;s evolution policy.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
