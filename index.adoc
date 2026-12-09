@@ -252,6 +252,8 @@ An SPI type of a public API carries no `Spi` suffix: its namespace and its name 
 suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
 the side one calls.
 
+A name that carries a time quantity states its encoding: a *duration* ends with the suffix of its unit.
+
 ==== Data types
 
 The following type names, whose notation is inspired by the Kotlin language, are used in operation signatures
@@ -380,21 +382,24 @@ case is built with the fewest arguments.
 
 ==== Operation contracts
 
-To avoid repetition, the following rules apply to every operation table in <<sec_specification>> and are therefore
-not restated for each operation:
+To avoid repetition, the following rules apply to every operation table in <<sec_specification>> and are
+therefore not restated for each operation:
 
 * *Pre-conditions.* The *Pre-conditions* row states what the caller MUST guarantee before invoking the
   operation. Violating one is a contract error, never listed in the *Errors* row, which describes only the
   outcomes a correct caller must handle. Each entry is prefixed by its nature, which determines the error
   raised when the condition is not met:
-** *Argument* -- an illegal argument error. Applies to any invalid argument, including values bounded by a card or SAM protocol.
-** *Range* -- an index out of bounds error. Applies when the argument designates a position within a collection or memory image exposed by the API.
+** *Argument* -- an illegal argument error. Applies to any invalid argument, including values bounded by a
+  card or SAM protocol.
+** *Range* -- an index out of bounds error. Applies when the argument designates a position within a
+  collection or memory image exposed by the API.
 ** *State* -- an illegal state error.
 ** *Capability* -- an unsupported operation error.
-* *Non-`null` results.* Unless the return type is marked nullable (`T?`) or the *Returns* row states otherwise, an
-  operation returns a non-`null` value.
-* *Collections.* Unless the return type is marked nullable (`T?`), an operation whose return type is a collection
-  (e.g. `List`, `Set`, `Map`) returns an empty collection rather than `null`.
+* *Non-`null` results.* Unless the return type is marked nullable (`T?`) or the *Returns* row states
+  otherwise, an operation returns a non-`null` value.
+* *Collections.* Unless the return type is marked nullable (`T?`), an operation whose return type is a
+  collection (e.g. `List`, `Set`, `Map`) returns an empty collection rather than `null`.
+* *Fluent composition.* Builder-style operations return the current instance so that calls can be chained.
 
 ==== Concurrency
 
@@ -421,8 +426,8 @@ instances where this specification states none.
 
 ==== Calypso References
 
-References to CNA Terminal APIs designate the indicated *major* version; any later release within the same major
-is backward-compatible per that API's evolution policy.
+References to CNA Terminal APIs designate the indicated *major* version; any later release within the same
+major is backward-compatible per that API's evolution policy.
 
 [cols="^.^1,.^4", options="header"]
 |===
