@@ -222,6 +222,9 @@ column.
 | `IsoSmartCard`                | <<type_IsoSmartCardSpi,`IsoSmartCardSpi`>>
 |===
 
+Every part of this document is normative except its annexes and the sections it explicitly marks as
+_informative_: those explain, illustrate or record a position, and carry no conformance requirement.
+
 Throughout this specification, the key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**,
 **MAY** and **OPTIONAL** are to be interpreted as described in <<ref_rfc2119,RFC 2119>> and <<ref_rfc8174,RFC 8174>> when, and only when,
 they appear in all capitals.
@@ -276,6 +279,12 @@ semantic intent rather than the syntactic form.
 | `Unit`      | Indicates that an operation returns no value.              | `void`, `Unit`, `()`.
 |===
 
+This table is exhaustive. A type position -- the *Type* column of a constants, property or common-property
+table, and the return type and each parameter type of a signature -- holds one of the names above, with its
+type arguments substituted where it is parameterized and the `?` suffix where the value is nullable, or the
+name of a type defined by this document, or the name of a type defined by another specification, designated
+as stated in *Type tables*. No other notation appears in a type position.
+
 ==== Value ownership
 
 The rules below govern the data values the API exchanges; they do not apply to an interface instance, to the
@@ -314,12 +323,23 @@ Each interface, class, enumeration and error defined in this document is describ
 | Name       | The type's normalized name.
 | Kind       | The category of the type (interface, class, enumeration, error, etc.).
 | Namespace  | The namespace in which the type is defined.
-| Extends    | The type extended by this type, when applicable.
-| Implements | The interface implemented by this type, when applicable.
+| Extends    | The type extended by this type, when applicable, designated as stated below.
+| Implements | The interface implemented by this type, when applicable, designated as stated below.
+| Errors     | The errors defined by this document that the operations the type inherits may raise, when applicable. The row states what the type adds to the rows of its supertypes; the union along the inheritance chain, together with the errors the inherited operations declare in the specification defining them, is exhaustive. The operations this document defines itself declare their own in their *Errors* row.
 | Since      | The version of the API in which the type was introduced.
 | Purpose    | A normative description of the type's responsibility.
 | See also   | Cross-references to related operations or types, each a hyperlink to the corresponding table. Present only when applicable.
 |===
+
+A type is identified, across the CNA Terminal APIs, by its namespace and its name taken together: the name
+alone is not unique, two specifications being free to define the same name in their own namespaces. The
+anchor of a type table is derived from the name alone, and is therefore unique within this document only.
+
+The *Extends* and *Implements* rows designate a type defined by this document by a cross-reference to its
+table, and a type defined by another specification by its namespace-qualified name, in code style, followed
+by the reference of that specification in parentheses. Everywhere else -- in a type position, and in prose --
+a type of another specification is named by its own name followed by that same reference, the two together
+identifying it without ambiguity, a name being unique within the specification that defines it.
 
 The *Purpose* row states, in one or two sentences, the responsibility of the type and the way an instance is
 obtained. It is meant to be scanned, not read: any content that requires structure or depth -- rules, lists,
@@ -1143,15 +1163,42 @@ partial response, or keep strict control over the APDUs sent to the card (see
 [[sec_errors]]
 === Errors
 
-Every error defined below carries two properties: `message` (`String`), which describes the condition, and
-`cause` (`Any?`), the underlying error that triggered it, `null` when there is none. They are not
-restated for each error.
+The properties below are carried by the errors this section defines. They are not restated for each error,
+and the *Since* of such a property is the *Since* of the error that carries it.
 
-The APDU-level errors -- <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>>,
-<<type_CardBrokenCommunication,`CardBrokenCommunication`>>, <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>>
-and <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>> -- additionally carry
-`cardResponse` (`CardResponse?`), the responses collected before the failure occurred, and
-`isCardResponseComplete` (`Boolean`), which indicates whether every prepared APDU produced a response.
+[cols="^.^1,^.^1,.^2,.^4", options="header"]
+|===
+| Name | Type | Carried by | Description
+
+| `message`
+| `String`
+| Every error.
+| Describes the condition that raised the error.
+
+| `cause`
+| `Any?`
+| Every error.
+| The underlying error that triggered this one; `null` when there is none.
+
+| `cardResponse`
+| `CardResponse?`
+| <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>>,
+  <<type_CardBrokenCommunication,`CardBrokenCommunication`>>,
+  <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>>,
+  <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>>.
+| The responses collected from the card before the failure occurred.
+
+| `isCardResponseComplete`
+| `Boolean`
+| <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>>,
+  <<type_CardBrokenCommunication,`CardBrokenCommunication`>>,
+  <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>>,
+  <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>>.
+| Indicates whether every prepared APDU produced a response.
+|===
+
+The four errors that carry `cardResponse` and `isCardResponseComplete` are the *APDU-level errors*, the name
+this document gives them wherever it refers to them collectively.
 
 [[type_ApduExchangeDurationExceeded]]
 ==== APDU Exchange Duration Exceeded
