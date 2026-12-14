@@ -17,7 +17,7 @@ versions:
         size: "1.4 MB"
       pdf:
         name: "261028-SP-CNATerminalAPI-Card_v3.0.0-SNAPSHOT.pdf"
-        size: "1.2 MB"
+        size: "1.3 MB"
   - version: "3.0.0"
     status: stable
     files:
