@@ -3125,6 +3125,12 @@ and the <strong>Since</strong> of such a property is the <strong>Since</strong> 
 </tbody>
 </table>
 <div class="paragraph">
+<p>The errors this section defines are internal to the contract between a card extension and the reader layer.
+They do not extend <code>reader.TerminalApi</code> (<a href="#ref_cna_tr">CNA-TR-API</a>), and MUST NOT reach a terminal
+application: an implementation that reports such a condition to the application MUST report it as an error
+of that hierarchy, carrying this error as <code>cause</code>.</p>
+</div>
+<div class="paragraph">
 <p>The four errors that carry <code>cardResponse</code> and <code>isCardResponseComplete</code> are the <strong>APDU-level errors</strong>, the name
 this document gives them wherever it refers to them collectively.</p>
 </div>
@@ -3155,7 +3161,7 @@ this document gives them wherever it refers to them collectively.</p>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Purpose</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Indicates that the effective duration of an APDU exchange exceeded the bound declared on the request via
-  <a href="#type_ApduRequest"><code>ApduRequest.apduExchangeMaxDurationUs</code></a>. Higher-level extensions (e.g. Calypso) MAY
+  <a href="#type_ApduRequest"><code>ApduRequest.apduExchangeMaxDurationUs</code></a>. Higher-level extensions (e.g. Calypso) MUST
   intercept this error, cancel any ongoing session and propagate the failure to the application as an
   <code>InvalidCardResponse</code> (<a href="#ref_cna_tr">CNA-TR-API</a>).</p></td>
 </tr>
