@@ -1197,6 +1197,11 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Indicates whether every prepared APDU produced a response.
 |===
 
+The errors this section defines are internal to the contract between a card extension and the reader layer.
+They do not extend `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>), and MUST NOT reach a terminal
+application: an implementation that reports such a condition to the application MUST report it as an error
+of that hierarchy, carrying this error as `cause`.
+
 The four errors that carry `cardResponse` and `isCardResponseComplete` are the *APDU-level errors*, the name
 this document gives them wherever it refers to them collectively.
 
@@ -1211,7 +1216,7 @@ this document gives them wherever it refers to them collectively.
 | Since      | 3.0
 | Purpose
 | Indicates that the effective duration of an APDU exchange exceeded the bound declared on the request via
-  <<type_ApduRequest,`ApduRequest.apduExchangeMaxDurationUs`>>. Higher-level extensions (e.g. Calypso) MAY
+  <<type_ApduRequest,`ApduRequest.apduExchangeMaxDurationUs`>>. Higher-level extensions (e.g. Calypso) MUST
   intercept this error, cancel any ongoing session and propagate the failure to the application as an
   `InvalidCardResponse` (<<ref_cna_tr,CNA-TR-API>>).
 |===
