@@ -1,0 +1,35 @@
+name: Check Cross References
+
+# Every cross-reference of this specification must resolve to a live anchor. A
+# dead <<...>> renders as a link that goes nowhere and no other check reports it:
+# the build succeeds and Asciidoctor stays silent, even under --failure-level=WARN.
+# The case this guards against is an anchor dropped by the renderer -- two block
+# anchors stacked above the same title, where the last one wins -- because the
+# dropped anchor is still present in the source, so reading the file is not enough.
+# The pre-commit hook of this repository performs the same check locally; see
+# .githooks/pre-commit.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.adoc'
+      - 'tools/check_cross_references.py'
+      - '.github/workflows/check-cross-references.yml'
+  pull_request:
+    paths:
+      - 'index.adoc'
+      - 'tools/check_cross_references.py'
+      - '.github/workflows/check-cross-references.yml'
+  workflow_dispatch:
+
+jobs:
+  check-cross-references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check that every cross-reference of index.adoc resolves
+        run: python tools/check_cross_references.py

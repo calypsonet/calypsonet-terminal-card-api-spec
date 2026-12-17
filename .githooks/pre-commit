@@ -10,6 +10,11 @@
 # stated in Document Conventions: no other check of this repository looks at
 # spelling.
 #
+# It also checks that every cross-reference of index.adoc resolves to a live
+# anchor. A dead <<...>> renders as a link that goes nowhere, and no other check
+# reports it: the build succeeds and Asciidoctor stays silent, even under
+# --failure-level=WARN.
+#
 # Installation, once per clone:
 #   git config core.hooksPath .githooks
 #
@@ -34,6 +39,14 @@ if [ -f tools/check_us_spelling.py ]; then
     "$PY" tools/check_us_spelling.py --check || {
         echo "" >&2
         echo "pre-commit: index.adoc carries a British spelling; American English is the convention." >&2
+        exit 1
+    }
+fi
+
+if [ -f tools/check_cross_references.py ]; then
+    "$PY" tools/check_cross_references.py || {
+        echo "" >&2
+        echo "pre-commit: index.adoc carries a cross-reference that resolves to nothing." >&2
         exit 1
     }
 fi

@@ -1,0 +1,10 @@
+# Line endings are left to each contributor's Git configuration. The repository
+# holds LF for every text file and core.autocrlf normalizes on commit, so neither
+# the specification nor the tools depend on the form a working copy takes; the
+# fonts and images are detected as binary by content and are never converted.
+#
+# The pre-commit hook is the one exception, because it is executed rather than
+# read: a POSIX shell refuses a CRLF "#!/bin/sh" line, and a Windows checkout
+# under core.autocrlf=true produces one. Git Bash tolerates it, WSL and Linux do
+# not, so the hook is pinned to LF whatever the checkout.
+.githooks/pre-commit text eol=lf
