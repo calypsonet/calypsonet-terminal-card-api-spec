@@ -48,6 +48,13 @@ Usage, from anywhere in the repository::
 
     python tools/check_cross_references.py          # report, exit code 1 on a finding
     python tools/check_cross_references.py --check  # same; accepted for symmetry
+    python tools/check_cross_references.py PATH     # check another AsciiDoc file
+
+``index.adoc`` of this repository is the default, which is what the hook and the
+workflow rely on. A path is accepted because the rule this tool reproduces is the
+renderer's, not this document's: any AsciiDoc file written with these anchor forms
+is checked the same way, and a related document kept outside a specification
+repository would otherwise need a copy named ``index.adoc`` to be checked at all.
 
 There is nothing to rewrite automatically: where a missing target should be
 placed is a question about the text, not about its form.
@@ -131,10 +138,20 @@ def _references(lines: list[str]) -> list[tuple[str, int]]:
 
 
 def main(argv: list[str]) -> int:
-    root = Path(__file__).resolve().parent.parent
-    path = root / "index.adoc"
-    with path.open(encoding="utf-8", newline="") as handle:
-        text = handle.read()
+    given = [argument for argument in argv[1:] if not argument.startswith("--")]
+    if len(given) > 1:
+        print("usage: check_cross_references.py [--check] [PATH]", file=sys.stderr)
+        return 1
+    if given:
+        path, label = Path(given[0]), given[0]
+    else:
+        path, label = Path(__file__).resolve().parent.parent / "index.adoc", "index.adoc"
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            text = handle.read()
+    except OSError as error:
+        print(f"{label}: cannot be read: {error.strerror}", file=sys.stderr)
+        return 1
     lines = _masked(text.replace("\r\n", "\n")).split("\n")
 
     live, dropped, duplicated = _anchors(lines)
@@ -143,26 +160,26 @@ def main(argv: list[str]) -> int:
 
     for name, line, displaced_by in dropped:
         print(
-            f"index.adoc:{line}: anchor [[{name}]] is dropped: "
+            f"{label}:{line}: anchor [[{name}]] is dropped: "
             f"the block anchor on line {displaced_by} takes the id of the block that follows"
         )
         findings += 1
 
     for name, line in duplicated:
-        print(f"index.adoc:{line}: anchor [[{name}]] is already defined on line {live[name]}")
+        print(f"{label}:{line}: anchor [[{name}]] is already defined on line {live[name]}")
         findings += 1
 
     for name, line in _references(lines):
         if name in live:
             continue
         if name in dropped_names:
-            print(f"index.adoc:{line}: <<{name}>> points to an anchor that is dropped, see above")
+            print(f"{label}:{line}: <<{name}>> points to an anchor that is dropped, see above")
         else:
-            print(f"index.adoc:{line}: <<{name}>> points to an anchor this document does not define")
+            print(f"{label}:{line}: <<{name}>> points to an anchor this document does not define")
         findings += 1
 
     if not findings:
-        print(f"index.adoc ok -- {len(live)} anchors, {len(_references(lines))} references, all resolved")
+        print(f"{label} ok -- {len(live)} anchors, {len(_references(lines))} references, all resolved")
         return 0
 
     print(
