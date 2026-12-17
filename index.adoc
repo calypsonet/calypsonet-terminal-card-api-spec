@@ -101,7 +101,7 @@ include::assets/layout/_colophon.adoc[]
 This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
-classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
+classes, enumerations, errors, structural relationships and behavioral requirements that any conforming
 implementation of the {doc-name} MUST satisfy.
 
 The {doc-name} is the *underside* of the *Terminal Reader API* (<<ref_cna_tr,CNA-TR-API>>). It defines the *internal*
@@ -234,11 +234,14 @@ order to avoid ambiguity.
 
 === Document Conventions
 
+This document, including its diagrams, is written in American English.
+
 ==== Naming
 
 Type names follow `UpperCamelCase`; operation, parameter and enumeration-member names follow `lowerCamelCase`
 except for enumeration values which use `UPPER_SNAKE_CASE`. Names defined by this specification are reproduced
-as-is in the UML class diagram (<<sec_class_diagram>>).
+as-is in the UML class diagram (<<sec_class_diagram>>). An acronym is written as an ordinary word, capitalized
+on its first letter only.
 
 A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
 `has...` for the presence of something, and `should...` for an instruction given to the implementation.
@@ -250,6 +253,12 @@ the present context.
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
 parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
+
+An error names the condition it reports, never the act that produced it, and carries no category word: neither
+`Error`, nor `Failure`, nor `Exception`. The condition may be stated as a defect, as the thing that gave way,
+or as a predicate on its subject; a language binding appends the suffix that language expects. An error that a
+terminal application never handles carries the `Internal` prefix; where it reports the same condition as an
+error of a public API, the rest of its name is that error's name.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
 suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
@@ -580,7 +589,7 @@ provides:
   (<<type_ApduRequest,`ApduRequest.apduExchangeMaxDurationUs`>>),
 * an *optional* effective duration on each response
   (<<type_ApduResponse,`ApduResponse.apduExchangeDurationUs`>>),
-* a dedicated error, <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>>, raised when the
+* a dedicated error, <<type_InternalApduExchangeDurationExceeded,`InternalApduExchangeDurationExceeded`>>, raised when the
   effective duration of an exchange exceeds the declared maximum.
 
 The durations exchanged through this specification are expressed in *microseconds*, which the `Us` suffix of the
@@ -696,7 +705,7 @@ include::uml/class-diagram.puml[Terminal Card API class diagram]
 | 3.0
 | Maximum tolerated duration of the APDU exchange, in *microseconds*. The proxy reader MUST measure the
   effective duration of the exchange and raise
-  <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>> if it exceeds this bound. Strictly
+  <<type_InternalApduExchangeDurationExceeded,`InternalApduExchangeDurationExceeded`>> if it exceeds this bound. Strictly
   positive when set; `null` when no bound is defined for this request.
 |===
 
@@ -923,7 +932,7 @@ vehicle for the channel number. It plays up to three roles:
   `MultichannelSmartCardSpi`), the exchange is addressed to the basic channel (channel `0`).
 . **Active-state check**: the active state of the smart card is verified before any exchange
   (`SmartCard.isActive` is `true` per <<ref_cna_tr,CNA-TR-API>>). If it is not active, a
-  `CardBrokenCommunication` is raised without contacting the card.
+  `InternalCardCommunication` is raised without contacting the card.
 . **Deactivation**: when the situation requires it (typically after a communication failure or after an explicit
   channel closure), <<op_SmartCardSpi_deactivate,`SmartCardSpi.deactivate`>> is called so that the deactivation is immediately
   visible to the application via `SmartCard.isActive == false`.
@@ -944,8 +953,8 @@ variant.
 | Parameters     | `multichannelSmartCard` (<<type_MultichannelSmartCardSpi,`MultichannelSmartCardSpi`>>) -- the multi-channel smart card SPI identifying the target.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors
-| <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>> -- if communication with the reader is broken. +
-  <<type_CardBrokenCommunication,`CardBrokenCommunication`>> -- if communication with the card is broken.
+| <<type_InternalReaderCommunication,`InternalReaderCommunication`>> -- if communication with the reader is broken. +
+  <<type_InternalCardCommunication,`InternalCardCommunication`>> -- if communication with the card is broken.
 |===
 
 [[op_ProxyReaderApi_transmitCardRequest]]
@@ -962,7 +971,7 @@ variant.
 | Description
 | Transmits the provided <<type_CardRequest,`CardRequest`>> targeting the smart card identified by
   `smartCard`. The logical channel remains open after the operation. If the smart card is no longer active at the
-  moment of the call, a `CardBrokenCommunication` is raised without any exchange.
+  moment of the call, a `InternalCardCommunication` is raised without any exchange.
 
 *Note:* if an error occurs while sending an APDU (communication error or unexpected status word), an
 APDU-level error is raised and the responses already collected from the
@@ -975,11 +984,11 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Returns        | A <<type_CardResponse,`CardResponse`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors
-| <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>> -- if communication with the reader is broken. +
-  <<type_CardBrokenCommunication,`CardBrokenCommunication`>> -- if communication with the card is broken, or if the smart card is no
+| <<type_InternalReaderCommunication,`InternalReaderCommunication`>> -- if communication with the reader is broken. +
+  <<type_InternalCardCommunication,`InternalCardCommunication`>> -- if communication with the card is broken, or if the smart card is no
   longer active. +
-  <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>> -- if a command returned an unexpected status word. +
-  <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>> -- if a measured APDU duration exceeded the bound declared on the
+  <<type_InternalUnexpectedStatusWord,`InternalUnexpectedStatusWord`>> -- if a command returned an unexpected status word. +
+  <<type_InternalApduExchangeDurationExceeded,`InternalApduExchangeDurationExceeded`>> -- if a measured APDU duration exceeded the bound declared on the
   request.
 |===
 
@@ -1004,11 +1013,11 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Returns        | A <<type_CardResponse,`CardResponse`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors
-| <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>> -- if communication with the reader is broken. +
-  <<type_CardBrokenCommunication,`CardBrokenCommunication`>> -- if communication with the card is broken, or if the smart card is no
+| <<type_InternalReaderCommunication,`InternalReaderCommunication`>> -- if communication with the reader is broken. +
+  <<type_InternalCardCommunication,`InternalCardCommunication`>> -- if communication with the card is broken, or if the smart card is no
   longer active. +
-  <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>> -- if a command returned an unexpected status word. +
-  <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>> -- if a measured APDU duration exceeded the bound declared on the
+  <<type_InternalUnexpectedStatusWord,`InternalUnexpectedStatusWord`>> -- if a command returned an unexpected status word. +
+  <<type_InternalApduExchangeDurationExceeded,`InternalApduExchangeDurationExceeded`>> -- if a measured APDU duration exceeded the bound declared on the
   request.
 |===
 
@@ -1039,7 +1048,7 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Parameters     | `cardSelectionResponse` (<<type_CardSelectionResponse,`CardSelectionResponse`>>) -- the card selection response.
 | Returns        | A <<type_SmartCardSpi,`SmartCardSpi`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_Parse,`Parse`>> -- if the response cannot be interpreted.
+| Errors         | <<type_InternalUnparsableSelectionResponse,`InternalUnparsableSelectionResponse`>> -- if the response cannot be interpreted.
 |===
 
 [[type_CardSelectionExtensionSpi]]
@@ -1092,7 +1101,7 @@ partial response, or keep strict control over the APDUs sent to the card (see
 | Parameters     | `cardSelectionResponse` (<<type_CardSelectionResponse,`CardSelectionResponse`>>) -- the card selection response.
 | Returns        | An <<type_IsoSmartCardSpi,`IsoSmartCardSpi`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | <<type_Parse,`Parse`>> -- if the response cannot be interpreted.
+| Errors         | <<type_InternalUnparsableSelectionResponse,`InternalUnparsableSelectionResponse`>> -- if the response cannot be interpreted.
 |===
 
 [[type_IsoSmartCardSpi]]
@@ -1182,18 +1191,18 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 
 | `cardResponse`
 | `CardResponse?`
-| <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>>,
-  <<type_CardBrokenCommunication,`CardBrokenCommunication`>>,
-  <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>>,
-  <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>>.
+| <<type_InternalApduExchangeDurationExceeded,`InternalApduExchangeDurationExceeded`>>,
+  <<type_InternalCardCommunication,`InternalCardCommunication`>>,
+  <<type_InternalReaderCommunication,`InternalReaderCommunication`>>,
+  <<type_InternalUnexpectedStatusWord,`InternalUnexpectedStatusWord`>>.
 | The responses collected from the card before the failure occurred.
 
 | `isCardResponseComplete`
 | `Boolean`
-| <<type_ApduExchangeDurationExceeded,`ApduExchangeDurationExceeded`>>,
-  <<type_CardBrokenCommunication,`CardBrokenCommunication`>>,
-  <<type_ReaderBrokenCommunication,`ReaderBrokenCommunication`>>,
-  <<type_UnexpectedStatusWord,`UnexpectedStatusWord`>>.
+| <<type_InternalApduExchangeDurationExceeded,`InternalApduExchangeDurationExceeded`>>,
+  <<type_InternalCardCommunication,`InternalCardCommunication`>>,
+  <<type_InternalReaderCommunication,`InternalReaderCommunication`>>,
+  <<type_InternalUnexpectedStatusWord,`InternalUnexpectedStatusWord`>>.
 | Indicates whether every prepared APDU produced a response.
 |===
 
@@ -1205,12 +1214,12 @@ of that hierarchy, carrying this error as `cause`.
 The four errors that carry `cardResponse` and `isCardResponseComplete` are the *APDU-level errors*, the name
 this document gives them wherever it refers to them collectively.
 
-[[type_ApduExchangeDurationExceeded]]
-==== APDU Exchange Duration Exceeded
+[[type_InternalApduExchangeDurationExceeded]]
+==== Internal APDU Exchange Duration Exceeded
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `ApduExchangeDurationExceeded`
+| Name       | `InternalApduExchangeDurationExceeded`
 | Kind       | Error
 | Namespace  | `card`
 | Since      | 3.0
@@ -1221,50 +1230,50 @@ this document gives them wherever it refers to them collectively.
   `InvalidCardResponse` (<<ref_cna_tr,CNA-TR-API>>).
 |===
 
-[[type_CardBrokenCommunication]]
-==== Card Broken Communication
+[[type_InternalCardCommunication]]
+==== Internal Card Communication
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `CardBrokenCommunication`
+| Name       | `InternalCardCommunication`
 | Kind       | Error
 | Namespace  | `card`
 | Since      | 1.0
 | Purpose    | Indicates that the communication with the card has failed during the execution of a card request, or that the targeted smart card is no longer active. Carries the response data received from the card until the failure occurred.
 |===
 
-[[type_Parse]]
-==== Parse
+[[type_InternalReaderCommunication]]
+==== Internal Reader Communication
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `Parse`
-| Kind       | Error
-| Namespace  | `card`
-| Since      | 2.0
-| Purpose    | Raised by the `parse` operation of a selection SPI, <<type_BasicCardSelectionExtensionSpi,`BasicCardSelectionExtensionSpi`>> or <<type_IsoCardSelectionExtensionSpi,`IsoCardSelectionExtensionSpi`>>, when the parsing of the card selection response has failed. The most likely reason is that the *Select Application* command returned an invalid FCI structure.
-|===
-
-[[type_ReaderBrokenCommunication]]
-==== Reader Broken Communication
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Name       | `ReaderBrokenCommunication`
+| Name       | `InternalReaderCommunication`
 | Kind       | Error
 | Namespace  | `card`
 | Since      | 1.0
 | Purpose    | Indicates that the communication with the reader has failed during the execution of a card request. Carries the response data received from the card until the failure occurred.
 |===
 
-[[type_UnexpectedStatusWord]]
-==== Unexpected Status Word
+[[type_InternalUnexpectedStatusWord]]
+==== Internal Unexpected Status Word
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `UnexpectedStatusWord`
+| Name       | `InternalUnexpectedStatusWord`
 | Kind       | Error
 | Namespace  | `card`
 | Since      | 1.0
 | Purpose    | Indicates that a command returned a status word that was not part of its `successfulStatusWords` set. Carries the response data received from the card until that status word was received.
+|===
+
+[[type_InternalUnparsableSelectionResponse]]
+==== Internal Unparsable Selection Response
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Name       | `InternalUnparsableSelectionResponse`
+| Kind       | Error
+| Namespace  | `card`
+| Since      | 2.0
+| Purpose    | Raised by the `parse` operation of a selection SPI, <<type_BasicCardSelectionExtensionSpi,`BasicCardSelectionExtensionSpi`>> or <<type_IsoCardSelectionExtensionSpi,`IsoCardSelectionExtensionSpi`>>, when the parsing of the card selection response has failed. The most likely reason is that the *Select Application* command returned an invalid FCI structure.
 |===

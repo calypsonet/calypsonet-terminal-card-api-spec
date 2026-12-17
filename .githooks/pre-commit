@@ -6,6 +6,10 @@
 # The diagram is published on its own, so a stale title or footer would circulate
 # out of the specification.
 #
+# It also checks that index.adoc is written in American English, the convention
+# stated in Document Conventions: no other check of this repository looks at
+# spelling.
+#
 # Installation, once per clone:
 #   git config core.hooksPath .githooks
 #
@@ -25,3 +29,11 @@ else echo "pre-commit: Python not found, check skipped." >&2; exit 0; fi
     echo "pre-commit: class diagram identity out of sync with index.adoc." >&2
     exit 1
 }
+
+if [ -f tools/check_us_spelling.py ]; then
+    "$PY" tools/check_us_spelling.py --check || {
+        echo "" >&2
+        echo "pre-commit: index.adoc carries a British spelling; American English is the convention." >&2
+        exit 1
+    }
+fi

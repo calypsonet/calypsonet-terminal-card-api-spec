@@ -82,11 +82,11 @@ package "spi" as spi {
     }
     interface "<color:blue>BasicCardSelectionExtensionSpi" as BasicCardSelectionExtensionSpi <<red>> <<blue>> extends CardSelectionExtensionSpi {
         +<color:blue>parse(cardSelectionResponse: CardSelectionResponse) → SmartCardSpi
-        {method} <size:10><color:#7F8C8D>    ⚠ errors: Parse</color></size>
+        {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalUnparsableSelectionResponse</color></size>
     }
     interface "<color:blue>IsoCardSelectionExtensionSpi" as IsoCardSelectionExtensionSpi <<red>> <<blue>> extends CardSelectionExtensionSpi {
         +<color:blue>parse(cardSelectionResponse: CardSelectionResponse) → IsoSmartCardSpi
-        {method} <size:10><color:#7F8C8D>    ⚠ errors: Parse</color></size>
+        {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalUnparsableSelectionResponse</color></size>
     }
     interface SmartCardSpi <<red>> {
         +<color:blue>deactivate() → Unit
@@ -115,7 +115,7 @@ package "spi" as spi {
 class "CardApiProperties" as ApiProperties <<constants>> <<green>> {
     +const VERSION: String = "3.0"
 }
-exception "Parse" as Parse <<error>> <<green>> {
+exception "InternalUnparsableSelectionResponse" as InternalUnparsableSelectionResponse <<error>> <<green>> {
     +val message: String
     +val cause: Any?
 }
@@ -124,15 +124,15 @@ interface ProxyReaderApi {
     +<color:blue>transmitCardRequest(
         \t<color:blue>cardRequest: CardRequest,
         \t<color:blue>smartCard: SmartCardSpi) → CardResponse
-    {method} <size:10><color:#7F8C8D>    ⚠ errors: ReaderBrokenCommunication, CardBrokenCommunication, UnexpectedStatusWord, ApduExchangeDurationExceeded</color></size>
+    {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalReaderCommunication, InternalCardCommunication, InternalUnexpectedStatusWord, InternalApduExchangeDurationExceeded</color></size>
 
     +<color:blue>transmitCardRequestAndCloseChannel(
         \t<color:blue>cardRequest: CardRequest,
         \t<color:blue>multichannelSmartCard: MultichannelSmartCardSpi) → CardResponse
-    {method} <size:10><color:#7F8C8D>    ⚠ errors: ReaderBrokenCommunication, CardBrokenCommunication, UnexpectedStatusWord, ApduExchangeDurationExceeded</color></size>
+    {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalReaderCommunication, InternalCardCommunication, InternalUnexpectedStatusWord, InternalApduExchangeDurationExceeded</color></size>
 
     +<color:blue>closeChannel(multichannelSmartCard: MultichannelSmartCardSpi) → Unit
-    {method} <size:10><color:#7F8C8D>    ⚠ errors: ReaderBrokenCommunication, CardBrokenCommunication</color></size>
+    {method} <size:10><color:#7F8C8D>    ⚠ errors: InternalReaderCommunication, InternalCardCommunication</color></size>
 }
 ' RESPONSE
 class "<color:blue>CardSelectionResponse" as CardSelectionResponse <<data>> <<green>> {
@@ -150,7 +150,7 @@ class "<color:blue>ApduResponse" as ApduResponse <<data>> <<green>> {
     +<color:blue>val apduExchangeDurationUs: Long?
 }
 
-exception "ReaderBrokenCommunication\nCardBrokenCommunication\nUnexpectedStatusWord\n<color:blue>ApduExchangeDurationExceeded" as errors <<error>> <<green>> {
+exception "InternalReaderCommunication\nInternalCardCommunication\nInternalUnexpectedStatusWord\n<color:blue>InternalApduExchangeDurationExceeded" as errors <<error>> <<green>> {
     +val message: String
     +val cause: Any?
     +val cardResponse: CardResponse?
@@ -187,7 +187,7 @@ ProxyReaderApi ..> CardResponse #C_LINK : provide >
 
 ' == LAYOUT ==
 
-ApiProperties -[hidden]- Parse
+ApiProperties -[hidden]- InternalUnparsableSelectionResponse
 
 ' == STYLE ==
 

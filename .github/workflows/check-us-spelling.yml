@@ -1,0 +1,32 @@
+name: Check US Spelling
+
+# This specification is written in American English, a convention stated in
+# Document Conventions. No other check looks at spelling: a British form passes
+# the build and the renderer alike, so it only ever surfaces on a human reread.
+# The pre-commit hook of this repository performs the same check locally; see
+# .githooks/pre-commit.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.adoc'
+      - 'tools/check_us_spelling.py'
+      - '.github/workflows/check-us-spelling.yml'
+  pull_request:
+    paths:
+      - 'index.adoc'
+      - 'tools/check_us_spelling.py'
+      - '.github/workflows/check-us-spelling.yml'
+  workflow_dispatch:
+
+jobs:
+  check-us-spelling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check that index.adoc is written in American English
+        run: python tools/check_us_spelling.py --check
